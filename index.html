@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Song a Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fbf6f3;--card:#fff;--ink:#2b2226;--mute:#8a7a80;--accent:#d6456b;--line:#eadfe2}
+@media (prefers-color-scheme:dark){:root{--bg:#171216;--card:#231b21;--ink:#f3e9ed;--mute:#a5959c;--accent:#f06b8e;--line:#352a31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:30px;margin:0 0 2px}
+.sub{color:var(--mute);font:14px system-ui,sans-serif;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.lab{font:600 11px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.song{font-size:22px;margin:0}
+input{width:100%;font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+button{font:600 15px system-ui,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;margin-right:6px}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:disabled{opacity:.5}
+.locked{text-align:center;color:var(--mute)}
+.day{font:600 13px system-ui,sans-serif;color:var(--mute);margin:24px 0 8px}
+.pair{display:flex;gap:10px}.pair .card{flex:1;margin:0}
+.err{color:var(--accent);font:14px system-ui,sans-serif;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>One song a day 🎧</h1><button class="ghost" id="out" hidden>Sign out</button></div>
+  <p class="sub" id="today"></p>
+  <div id="auth" hidden></div>
+  <div id="app" hidden></div>
+  <div class="err" id="err"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== PASTE YOUR SUPABASE VALUES HERE (Project Settings → API) ======
+const SUPABASE_URL = "https://sfvozdwmwgehjmrrqhcf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_IEJBacVuljEB0U0caf8INg_ft9vNYY5";
+// =======================================================================
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const pad = n => (n < 10 ? "0" : "") + n;
+const d = new Date();
+const TODAY = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+$("today").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const showErr = m => $("err").textContent = m || "";
+
+let me = null, timer = null;
+
+function authView() {
+  const a = $("auth"); a.textContent = ""; a.hidden = false; $("app").hidden = true; $("out").hidden = true;
+  const c = el("div", "card");
+  c.appendChild(el("div", "lab", "Sign in"));
+  const em = el("input"); em.type = "email"; em.placeholder = "Email"; em.autocomplete = "email";
+  const pw = el("input"); pw.type = "password"; pw.placeholder = "Password (6+ characters)"; pw.autocomplete = "current-password";
+  const go = el("button", null, "Sign in");
+  const su = el("button", "ghost", "Create account");
+  go.onclick = async () => {
+    showErr();
+    const { error } = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
+    if (error) showErr(error.message); else boot();
+  };
+  su.onclick = async () => {
+    showErr();
+    const { error } = await sb.auth.signUp({ email: em.value.trim(), password: pw.value });
+    if (error) showErr(error.message); else { showErr("Account created. If email confirmation is on, check your inbox, then sign in."); }
+  };
+  [em, pw, go, su].forEach(x => c.appendChild(x));
+  a.appendChild(c);
+}
+
+async function load() {
+  const { data, error } = await sb.from("songs").select("*").order("day", { ascending: false }).limit(200);
+  if (error) { showErr(error.message); return; }
+  render(data || []);
+}
+
+function songCard(label, name) {
+  const c = el("div", "card");
+  c.appendChild(el("div", "lab", label));
+  c.appendChild(el("p", "song", name));
+  return c;
+}
+
+function render(rows) {
+  const app = $("app"); app.textContent = ""; $("auth").hidden = true; app.hidden = false; $("out").hidden = false;
+  const byDay = {};
+  rows.forEach(r => (byDay[r.day] = byDay[r.day] || []).push(r));
+  const today = byDay[TODAY] || [];
+  const mine = today.find(r => r.user_id === me);
+  const theirs = today.find(r => r.user_id !== me);
+
+  if (mine) app.appendChild(songCard("Your song today", mine.name));
+  else {
+    const c = el("div", "card");
+    c.appendChild(el("div", "lab", "Your song for today"));
+    const i = el("input"); i.placeholder = "Song name"; i.maxLength = 150;
+    const b = el("button", null, "Share 💌");
+    b.onclick = async () => {
+      if (!i.value.trim()) return;
+      b.disabled = true; showErr();
+      const { error } = await sb.from("songs").insert({ name: i.value.trim(), day: TODAY });
+      if (error) { showErr(error.message); b.disabled = false; } else load();
+    };
+    i.onkeydown = e => { if (e.key === "Enter") b.click(); };
+    c.appendChild(i); c.appendChild(b); app.appendChild(c);
+  }
+
+  if (mine && theirs) app.appendChild(songCard("They sent you", theirs.name));
+  else {
+    const l = el("div", "card locked", theirs ? "🎁 They've shared today's song. Share yours to unlock it." : "⏳ Waiting for their song today.");
+    app.appendChild(l);
+  }
+
+  Object.keys(byDay).filter(k => k !== TODAY).sort().reverse().forEach(k => {
+    app.appendChild(el("div", "day", new Date(k + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })));
+    const pair = el("div", "pair");
+    byDay[k].sort(r => (r.user_id === me ? -1 : 1)).forEach(r => pair.appendChild(songCard(r.user_id === me ? "You" : "Them", r.name)));
+    app.appendChild(pair);
+  });
+}
+
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) { authView(); return; }
+  me = data.session.user.id;
+  await load();
+  clearInterval(timer); timer = setInterval(load, 30000);
+}
+
+$("out").onclick = async () => { await sb.auth.signOut(); clearInterval(timer); authView(); };
+boot();
+</script>
+</body>
+</html>
