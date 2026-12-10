@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>One Song a Day</title>
+<title>huhuu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{--bg:#fbf6f3;--card:#fff;--ink:#2b2226;--mute:#8a7a80;--accent:#d6456b;--line:#eadfe2}
@@ -15,32 +15,69 @@ h1{font-size:30px;margin:0 0 2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 .lab{font:600 11px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
 .song{font-size:22px;margin:0}
+.song-link{font-size:22px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.song-content{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover}
+.avatar-fallback{display:grid;place-items:center;background:var(--bg);color:var(--accent);font:600 16px system-ui,sans-serif}
+.avatar-preview{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;margin:4px 0 12px}
 input{width:100%;font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+textarea{width:100%;min-height:84px;resize:vertical;font:16px system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 button{font:600 15px system-ui,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;margin-right:6px}
 button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 button:disabled{opacity:.5}
 .locked{text-align:center;color:var(--mute)}
 .day{font:600 13px system-ui,sans-serif;color:var(--mute);margin:24px 0 8px}
 .pair{display:flex;gap:10px}.pair .card{flex:1;margin:0}
+.diary{margin-top:30px;scroll-margin-top:16px}
+.diary h2{font-size:23px;margin:0 0 2px}
+.diary p{color:var(--mute);font:14px system-ui,sans-serif;margin:0 0 14px}
+.name-panel{padding:14px;margin:10px 0 16px}
+.name-panel p{color:var(--mute);font:14px system-ui,sans-serif;margin:0 0 12px}
+.message-panel{padding:14px;margin:10px 0 16px}
+.message-panel h2{font-size:20px;margin:12px 0 8px}
+.message-panel p{color:var(--mute);font:14px system-ui,sans-serif;margin:0 0 12px}
+.message-entry{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.message-meta{font:600 12px system-ui,sans-serif;color:var(--mute);margin-bottom:5px}
+.message-body{font:16px system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.message-toast{position:fixed;z-index:10;top:18px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));padding:16px 20px;border-radius:16px;background:var(--accent);color:#fff;box-shadow:0 8px 30px #0003;font:16px system-ui,sans-serif}
+.filters{display:flex;gap:8px;margin-bottom:16px}
+.filters button{font-size:13px;padding:8px 14px;margin:0}
+.filters button.active{background:var(--accent);color:#fff}
+.filters button:not(.active){background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.empty{color:var(--mute);font:15px system-ui,sans-serif}
 .err{color:var(--accent);font:14px system-ui,sans-serif;margin-top:8px}
-.top{display:flex;justify-content:space-between;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{flex:1;min-width:0}
+.top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.top-actions button{font-size:12px;padding:7px 10px;margin:0}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><h1>One song a day 🎧</h1><button class="ghost" id="out" hidden>Sign out</button></div>
+  <div class="top">
+    <h1>Heyaaa</h1>
+    <div class="top-actions">
+      <button class="ghost" id="name-edit" hidden></button>
+      <button class="ghost" id="diary-nav" hidden>Song diary</button>
+      <button class="ghost" id="message-nav" hidden>msg</button>
+      <button class="ghost" id="out" hidden>Sign out</button>
+    </div>
+  </div>
+  <div class="card name-panel" id="name-panel" hidden></div>
+  <div class="card message-panel" id="message-panel" hidden></div>
   <p class="sub" id="today"></p>
   <div id="auth" hidden></div>
   <div id="app" hidden></div>
   <div class="err" id="err"></div>
 </main>
+<div class="message-toast" id="message-toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// ====== PASTE YOUR SUPABASE VALUES HERE (Project Settings → API) ======
+//supa baseeeeee shits
 const SUPABASE_URL = "https://sfvozdwmwgehjmrrqhcf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_IEJBacVuljEB0U0caf8INg_ft9vNYY5";
-// =======================================================================
+
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
@@ -51,14 +88,30 @@ const TODAY = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDat
 $("today").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const showErr = m => $("err").textContent = m || "";
 
-let me = null, timer = null;
+let me = null, timer = null, messageTimer = null, diaryFilter = "all", diaryOpen = false,
+  messagePanelOpen = false, isEditingName = false, partnerNameDraft = null,
+  partnerAvatarDraft = null, partnerAvatarPreviewUrl = null,
+  messageRows = [], messageDraft = "", messageHistoryLoaded = false, messageLoadInProgress = false,
+  currentPartnerUserId = null, currentPartnerName = "", currentOwnName = "",
+  currentPartnerReciprocal = false, toastTimeout = null;
+const shownToastIds = new Set();
+const pendingToastMessages = new Map();
 
 function authView() {
+  clearInterval(messageTimer);
+  me = null;
+  if (partnerAvatarPreviewUrl) URL.revokeObjectURL(partnerAvatarPreviewUrl);
+  partnerAvatarPreviewUrl = null; partnerAvatarDraft = null;
+  isEditingName = false; partnerNameDraft = null; diaryOpen = false; messagePanelOpen = false;
+  messageRows = []; messageDraft = ""; messageHistoryLoaded = false; messageLoadInProgress = false; currentPartnerUserId = null;
+  currentPartnerName = ""; currentOwnName = ""; currentPartnerReciprocal = false; shownToastIds.clear(); pendingToastMessages.clear();
   const a = $("auth"); a.textContent = ""; a.hidden = false; $("app").hidden = true; $("out").hidden = true;
+  $("name-edit").hidden = true; $("diary-nav").hidden = true; $("message-nav").hidden = true;
+  $("name-panel").hidden = true; $("message-panel").hidden = true; $("message-toast").hidden = true;
   const c = el("div", "card");
   c.appendChild(el("div", "lab", "Sign in"));
   const em = el("input"); em.type = "email"; em.placeholder = "Email"; em.autocomplete = "email";
-  const pw = el("input"); pw.type = "password"; pw.placeholder = "Password (6+ characters)"; pw.autocomplete = "current-password";
+  const pw = el("input"); pw.type = "password"; pw.placeholder = "Password"; pw.autocomplete = "current-password";
   const go = el("button", null, "Sign in");
   const su = el("button", "ghost", "Create account");
   go.onclick = async () => {
@@ -76,54 +129,446 @@ function authView() {
 }
 
 async function load() {
-  const { data, error } = await sb.from("songs").select("*").order("day", { ascending: false }).limit(200);
-  if (error) { showErr(error.message); return; }
-  render(data || []);
+  const rows = [];
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await sb.from("songs").select("*")
+      .order("day", { ascending: false }).range(offset, offset + pageSize - 1);
+    if (error) { showErr(error.message); return; }
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+  }
+  const { data: profiles, error } = await sb.from("song_profiles")
+    .select("user_id, partner_name, partner_user_id, partner_avatar_path");
+  if (error) {
+    showErr("Name sync needs setup: run supabase.sql in your Supabase SQL Editor. " + error.message);
+    render(rows, []);
+    return;
+  }
+  const profileRows = profiles || [];
+  const myProfile = profileRows.find(p => p.user_id === me);
+  const partnerProfile = profileRows.find(p => p.user_id === myProfile?.partner_user_id) ||
+    profileRows.find(p => p.partner_user_id === me) ||
+    profileRows.find(p => p.user_id !== me);
+  const partnerId = myProfile?.partner_user_id || partnerProfile?.user_id ||
+    rows.find(r => r.user_id !== me)?.user_id;
+  const visibleProfileIds = new Set([me, partnerId].filter(Boolean));
+  let avatarError = "";
+  const profilesWithUrls = [];
+  for (const profile of profileRows) {
+    let partnerAvatarUrl = null;
+    if (profile.partner_avatar_path && visibleProfileIds.has(profile.user_id)) {
+      const { data: avatar, error: signedUrlError } = await sb.storage
+        .from("song-avatars").createSignedUrl(profile.partner_avatar_path, 3600);
+      if (signedUrlError || !avatar?.signedUrl) {
+        avatarError = avatarError || (signedUrlError ? signedUrlError.message : "No signed image URL was returned.");
+      } else {
+        partnerAvatarUrl = avatar.signedUrl;
+      }
+    }
+    profilesWithUrls.push({ ...profile, partner_avatar_url: partnerAvatarUrl });
+  }
+  render(rows, profilesWithUrls);
+  showErr(avatarError ? "Could not load a profile picture. " + avatarError : "");
 }
 
-function songCard(label, name) {
+function httpUrl(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function songCard(label, name, link, avatarUrl) {
   const c = el("div", "card");
   c.appendChild(el("div", "lab", label));
-  c.appendChild(el("p", "song", name));
+  const content = el("div", "song-content");
+  const avatar = el(avatarUrl ? "img" : "div", avatarUrl ? "avatar" : "avatar avatar-fallback", avatarUrl ? null : name.slice(0, 1).toUpperCase());
+  if (avatarUrl) {
+    avatar.src = avatarUrl;
+    avatar.alt = label;
+    avatar.loading = "lazy";
+  }
+  content.appendChild(avatar);
+  const safeLink = httpUrl(link);
+  if (safeLink) {
+    const a = el("a", "song-link", name);
+    a.href = safeLink;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    content.appendChild(a);
+  } else {
+    content.appendChild(el("p", "song", name));
+  }
+  c.appendChild(content);
   return c;
 }
 
-function render(rows) {
+function renderMessagePanel() {
+  const panel = $("message-panel");
+  panel.textContent = "";
+  panel.hidden = !messagePanelOpen;
+  const nav = $("message-nav");
+  nav.textContent = messagePanelOpen ? "Close" : "Message";
+  nav.setAttribute("aria-expanded", String(messagePanelOpen));
+  if (!messagePanelOpen) return;
+
+  panel.appendChild(el("div", "lab", ".."));
+  panel.appendChild(el("p", null, "bhejo bhejo"));
+
+  const sentToday = messageRows.some(row => row.sender_id === me && row.send_day === TODAY);
+  if (!currentPartnerUserId) {
+    panel.appendChild(el("p", null, "Your partner needs to share a song first. Then set or edit their name here to connect accounts for messaging."));
+  } else if (!currentPartnerReciprocal) {
+    panel.appendChild(el("p", null, "Both accounts need to save each other's names before you can send messages."));
+  } else if (sentToday) {
+    panel.appendChild(el("p", null, "You have already sent today's message."));
+  } else {
+    const input = el("textarea");
+    input.maxLength = 280;
+    input.placeholder = "Write a short message...";
+    input.setAttribute("aria-label", "Message to your partner");
+    input.value = messageDraft;
+    input.oninput = () => { messageDraft = input.value; };
+    const send = el("button", null, "Send message");
+    send.type = "button";
+    send.onclick = async () => {
+      const message = input.value.trim();
+      if (!message) { showErr("pahle likh toh le kuch"); return; }
+      send.disabled = true; showErr();
+      const { data, error } = await sb.from("song_messages").insert({
+        sender_id: me,
+        recipient_id: currentPartnerUserId,
+        message,
+        send_day: TODAY
+      }).select("id, sender_id, recipient_id, message, send_day, sent_at").single();
+      if (error) {
+        showErr(error.code === "23505" ? "pahle hi bhej chuke ho cutie aaj" : error.message);
+        send.disabled = false;
+        return;
+      }
+      if (!data) {
+        showErr("The message was not saved.");
+        send.disabled = false;
+        return;
+      }
+      messageDraft = "";
+      messageRows = [data, ...messageRows.filter(row => row.id !== data.id)];
+      renderMessagePanel();
+      const historyLoaded = await loadMessages();
+      if (!historyLoaded) return;
+      showErr("Your message was sent.");
+    };
+    panel.appendChild(input);
+    panel.appendChild(send);
+  }
+
+  panel.appendChild(el("h2", null, "Popup history · last 24 hours"));
+  if (!messageRows.length) {
+    panel.appendChild(el("div", "empty", "No messages in the last 24 hours."));
+  } else {
+    messageRows.forEach(row => {
+      const item = el("div", "message-entry");
+      const sender = row.sender_id === me ? currentOwnName : currentPartnerName;
+      const sentAt = new Date(row.sent_at);
+      item.appendChild(el("div", "message-meta", sender + " · " +
+        sentAt.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })));
+      item.appendChild(el("div", "message-body", row.message));
+      panel.appendChild(item);
+    });
+  }
+}
+
+function showMessageToast(message) {
+  if (!message || shownToastIds.has(message.id)) return;
+  if (Date.now() - new Date(message.sent_at).getTime() > 24 * 60 * 60 * 1000) return;
+  if (document.visibilityState !== "visible") {
+    pendingToastMessages.set(message.id, message);
+    return;
+  }
+  shownToastIds.add(message.id);
+  const toast = $("message-toast");
+  toast.textContent = (currentPartnerName || "Your partner") + ": " + message.message;
+  toast.hidden = false;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toast.hidden = true; }, 6000);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const pending = Array.from(pendingToastMessages.values());
+  pendingToastMessages.clear();
+  pending.forEach(showMessageToast);
+});
+
+async function loadMessages() {
+  if (!me) return false;
+  if (messageLoadInProgress) return true;
+  messageLoadInProgress = true;
+  const userId = me;
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await sb.from("song_messages")
+    .select("id, sender_id, recipient_id, message, send_day, sent_at")
+    .or("sender_id.eq." + userId + ",recipient_id.eq." + userId)
+    .gte("sent_at", cutoff)
+    .order("sent_at", { ascending: false });
+  messageLoadInProgress = false;
+  if (userId !== me) return false;
+  if (error) {
+    showErr("Could not load popup history. " + error.message);
+    return false;
+  }
+  const freshRows = data || [];
+  if (messageHistoryLoaded) {
+    freshRows.forEach(row => {
+      if (row.recipient_id === me && !messageRows.some(old => old.id === row.id)) showMessageToast(row);
+    });
+  }
+  messageRows = freshRows;
+  messageHistoryLoaded = true;
+  renderMessagePanel();
+  return true;
+}
+
+function render(rows, profiles) {
   const app = $("app"); app.textContent = ""; $("auth").hidden = true; app.hidden = false; $("out").hidden = false;
+  const myProfile = profiles.find(p => p.user_id === me);
+  const partnerProfile = profiles.find(p => p.user_id === myProfile?.partner_user_id) ||
+    profiles.find(p => p.partner_user_id === me) ||
+    profiles.find(p => p.user_id !== me);
+  const partnerUserId = myProfile?.partner_user_id || partnerProfile?.user_id ||
+    rows.find(r => r.user_id !== me)?.user_id || null;
+  const myName = partnerProfile && partnerProfile.partner_name;
+  const partnerName = myProfile && myProfile.partner_name;
+  const myLabel = myName ? myName + " (you)" : "You";
+  const theirLabel = partnerName || "Them";
+  currentPartnerUserId = myProfile?.partner_user_id || null;
+  currentPartnerName = partnerName || "Partner";
+  currentOwnName = myName || "You";
+  currentPartnerReciprocal = Boolean(partnerProfile && partnerProfile.partner_user_id === me);
+
+  const nameEdit = $("name-edit");
+  nameEdit.hidden = false;
+  nameEdit.textContent = isEditingName ? "Close" : (partnerName ? "Edit partner" : "Set partner");
+  nameEdit.onclick = () => {
+    isEditingName = !isEditingName;
+    partnerNameDraft = isEditingName ? (partnerName || "") : null;
+    partnerAvatarDraft = null;
+    if (partnerAvatarPreviewUrl) URL.revokeObjectURL(partnerAvatarPreviewUrl);
+    partnerAvatarPreviewUrl = null;
+    render(rows, profiles);
+  };
+  const diaryNav = $("diary-nav");
+  diaryNav.hidden = false;
+  diaryNav.textContent = diaryOpen ? "Hide diary" : "Song diary";
+  diaryNav.setAttribute("aria-expanded", String(diaryOpen));
+  diaryNav.onclick = () => {
+    diaryOpen = !diaryOpen;
+    diary.hidden = !diaryOpen;
+    diaryNav.textContent = diaryOpen ? "Hide diary" : "Song diary";
+    diaryNav.setAttribute("aria-expanded", String(diaryOpen));
+    if (diaryOpen) diary.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const messageNav = $("message-nav");
+  messageNav.hidden = false;
+  messageNav.textContent = messagePanelOpen ? "Close" : "Message";
+  messageNav.setAttribute("aria-expanded", String(messagePanelOpen));
+  messageNav.onclick = () => {
+    messagePanelOpen = !messagePanelOpen;
+    renderMessagePanel();
+  };
+  renderMessagePanel();
+  const namePanel = $("name-panel");
+  namePanel.textContent = "";
+  namePanel.hidden = !isEditingName;
+  if (isEditingName) {
+    namePanel.appendChild(el("div", "lab", "Your partner"));
+    namePanel.appendChild(el("p", null, "Uska Naam likh ."));
+    const partnerInput = el("input");
+    partnerInput.placeholder = "uska naam";
+    partnerInput.maxLength = 80;
+    partnerInput.value = partnerNameDraft == null ? (partnerName || "") : partnerNameDraft;
+    partnerInput.setAttribute("aria-label", "Name to show for your partner");
+    partnerInput.oninput = () => { partnerNameDraft = partnerInput.value; };
+    namePanel.appendChild(partnerInput);
+
+    namePanel.appendChild(el("div", "lab", "Picture for your partner"));
+    const avatarPreview = el("img", "avatar-preview");
+    avatarPreview.alt = "Preview of your partner's picture";
+    avatarPreview.hidden = true;
+    const existingAvatarUrl = myProfile && myProfile.partner_avatar_url;
+    if (existingAvatarUrl) {
+      avatarPreview.src = existingAvatarUrl;
+      avatarPreview.hidden = false;
+    }
+    const avatarInput = el("input");
+    avatarInput.type = "file";
+    avatarInput.accept = "image/jpeg,image/png,image/webp";
+    avatarInput.setAttribute("aria-label", "Choose a picture for your partner");
+    avatarInput.onchange = () => {
+      if (partnerAvatarPreviewUrl) URL.revokeObjectURL(partnerAvatarPreviewUrl);
+      partnerAvatarPreviewUrl = null;
+      partnerAvatarDraft = avatarInput.files && avatarInput.files[0] || null;
+      if (partnerAvatarDraft) {
+        partnerAvatarPreviewUrl = URL.createObjectURL(partnerAvatarDraft);
+        avatarPreview.src = partnerAvatarPreviewUrl;
+        avatarPreview.hidden = false;
+      } else {
+        avatarPreview.src = existingAvatarUrl || "";
+        avatarPreview.hidden = !existingAvatarUrl;
+      }
+    };
+    namePanel.appendChild(avatarPreview);
+    namePanel.appendChild(avatarInput);
+    namePanel.appendChild(el("p", null, "Your partner will see this beside their songs. Choose JPG, PNG, or WebP up to 2 MB; pictures are visible to signed-in accounts."));
+
+    const savePartner = el("button", null, "Save changes");
+    savePartner.type = "button";
+    savePartner.onclick = async () => {
+      const name = partnerInput.value.trim();
+      if (!name) { showErr("Please enter a name."); return; }
+      const avatarFile = partnerAvatarDraft;
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (avatarFile && !allowedTypes.includes(avatarFile.type)) {
+        showErr("Choose a JPG, PNG, or WebP image.");
+        return;
+      }
+      if (avatarFile && avatarFile.size > 2 * 1024 * 1024) {
+        showErr("Choose an image smaller than 2 MB.");
+        return;
+      }
+      savePartner.disabled = true; showErr();
+      const previousAvatarPath = myProfile && myProfile.partner_avatar_path;
+      let avatarPath = previousAvatarPath || null;
+      let uploadedAvatarPath = null;
+      if (avatarFile) {
+        const extension = avatarFile.type === "image/jpeg" ? "jpg" : avatarFile.type.slice(6);
+        uploadedAvatarPath = me + "/" + Date.now() + "-" + crypto.randomUUID() + "." + extension;
+        const { error: uploadError } = await sb.storage.from("song-avatars").upload(
+          uploadedAvatarPath,
+          avatarFile,
+          { cacheControl: "3600", contentType: avatarFile.type, upsert: false }
+        );
+        if (uploadError) {
+          showErr(uploadError.message);
+          savePartner.disabled = false;
+          return;
+        }
+        avatarPath = uploadedAvatarPath;
+      }
+      const { error } = await sb.from("song_profiles").upsert(
+        {
+          user_id: me,
+          partner_name: name,
+          partner_user_id: partnerUserId,
+          partner_avatar_path: avatarPath
+        },
+        { onConflict: "user_id" }
+      );
+      if (error) {
+        if (uploadedAvatarPath) {
+          const { error: cleanupError } = await sb.storage.from("song-avatars").remove([uploadedAvatarPath]);
+          showErr(cleanupError
+            ? error.message + " The uploaded picture could not be cleaned up: " + cleanupError.message
+            : error.message);
+        } else {
+          showErr(error.message);
+        }
+        savePartner.disabled = false;
+      } else {
+        let cleanupWarning = "";
+        if (previousAvatarPath && uploadedAvatarPath && previousAvatarPath !== uploadedAvatarPath) {
+          const { error: cleanupError } = await sb.storage.from("song-avatars").remove([previousAvatarPath]);
+          if (cleanupError) cleanupWarning = "Partner details saved, but the previous picture could not be removed: " + cleanupError.message;
+        }
+        isEditingName = false;
+        partnerNameDraft = null;
+        partnerAvatarDraft = null;
+        if (partnerAvatarPreviewUrl) URL.revokeObjectURL(partnerAvatarPreviewUrl);
+        partnerAvatarPreviewUrl = null;
+        await load();
+        if (cleanupWarning) showErr(cleanupWarning);
+      }
+    };
+    namePanel.appendChild(savePartner);
+  }
+
   const byDay = {};
   rows.forEach(r => (byDay[r.day] = byDay[r.day] || []).push(r));
   const today = byDay[TODAY] || [];
   const mine = today.find(r => r.user_id === me);
   const theirs = today.find(r => r.user_id !== me);
 
-  if (mine) app.appendChild(songCard("Your song today", mine.name));
+  if (mine) {
+    app.appendChild(songCard(myName ? myLabel : "Your song today", mine.name, mine.link,
+      partnerProfile && partnerProfile.partner_avatar_url));
+  }
   else {
     const c = el("div", "card");
     c.appendChild(el("div", "lab", "Your song for today"));
     const i = el("input"); i.placeholder = "Song name"; i.maxLength = 150;
+    const linkInput = el("input"); linkInput.type = "url"; linkInput.placeholder = "Song link (optional)"; linkInput.maxLength = 2048;
     const b = el("button", null, "Share 💌");
     b.onclick = async () => {
       if (!i.value.trim()) return;
+      const linkText = linkInput.value.trim();
+      const link = linkText ? httpUrl(linkText) : null;
+      if (linkText && !link) { showErr("Enter a valid http:// or https:// link."); return; }
       b.disabled = true; showErr();
-      const { error } = await sb.from("songs").insert({ name: i.value.trim(), day: TODAY });
+      const { error } = await sb.from("songs").insert({ name: i.value.trim(), day: TODAY, link });
       if (error) { showErr(error.message); b.disabled = false; } else load();
     };
     i.onkeydown = e => { if (e.key === "Enter") b.click(); };
-    c.appendChild(i); c.appendChild(b); app.appendChild(c);
+    linkInput.onkeydown = e => { if (e.key === "Enter") b.click(); };
+    c.appendChild(i); c.appendChild(linkInput); c.appendChild(b); app.appendChild(c);
   }
 
-  if (mine && theirs) app.appendChild(songCard("They sent you", theirs.name));
+  if (mine && theirs) app.appendChild(songCard(partnerName ? partnerName + " sent you" : "They sent you",
+    theirs.name, theirs.link, myProfile && myProfile.partner_avatar_url));
   else {
     const l = el("div", "card locked", theirs ? "🎁 They've shared today's song. Share yours to unlock it." : "⏳ Waiting for their song today.");
     app.appendChild(l);
   }
 
-  Object.keys(byDay).filter(k => k !== TODAY).sort().reverse().forEach(k => {
-    app.appendChild(el("div", "day", new Date(k + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })));
-    const pair = el("div", "pair");
-    byDay[k].sort(r => (r.user_id === me ? -1 : 1)).forEach(r => pair.appendChild(songCard(r.user_id === me ? "You" : "Them", r.name)));
-    app.appendChild(pair);
+  const historyDays = Object.keys(byDay).filter(k => k !== TODAY).sort().reverse();
+  const diary = el("section", "diary");
+  diary.id = "song-diary";
+  diary.hidden = !diaryOpen;
+  diary.appendChild(el("h2", null, "Song diary"));
+  diary.appendChild(el("p", null, "A day-by-day record of the songs you’ve shared."));
+  const filters = el("div", "filters");
+  [["all", "Everyone"], ["mine", "Your songs"], ["theirs", "Their songs"]].forEach(([value, label]) => {
+    const button = el("button", diaryFilter === value ? "active" : "", label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(diaryFilter === value));
+    button.onclick = () => { diaryFilter = value; render(rows, profiles); };
+    filters.appendChild(button);
   });
+  diary.appendChild(filters);
+  let visibleSongs = 0;
+  historyDays.forEach(k => {
+    const dayRows = byDay[k].filter(r => diaryFilter === "all" ||
+      (diaryFilter === "mine" ? r.user_id === me : r.user_id !== me));
+    if (!dayRows.length) return;
+    visibleSongs += dayRows.length;
+    diary.appendChild(el("div", "day", new Date(k + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })));
+    const pair = el("div", "pair");
+    dayRows.sort((a, b) => a.user_id === b.user_id ? 0 : (a.user_id === me ? -1 : 1))
+      .forEach(r => pair.appendChild(songCard(
+        r.user_id === me ? myLabel : theirLabel,
+        r.name,
+        r.link,
+        r.user_id === me
+          ? (partnerProfile && partnerProfile.partner_avatar_url)
+          : (myProfile && myProfile.partner_avatar_url)
+      )));
+    diary.appendChild(pair);
+  });
+  if (!visibleSongs) diary.appendChild(el("div", "empty", historyDays.length ? "No songs here yet." : "Your diary will fill up as you share songs over time."));
+  app.appendChild(diary);
 }
 
 async function boot() {
@@ -131,10 +576,12 @@ async function boot() {
   if (!data.session) { authView(); return; }
   me = data.session.user.id;
   await load();
-  clearInterval(timer); timer = setInterval(load, 30000);
+  await loadMessages();
+  clearInterval(timer); timer = setInterval(() => { if (!isEditingName) load(); }, 30000);
+  clearInterval(messageTimer); messageTimer = setInterval(loadMessages, 5000);
 }
 
-$("out").onclick = async () => { await sb.auth.signOut(); clearInterval(timer); authView(); };
+$("out").onclick = async () => { await sb.auth.signOut(); clearInterval(timer); clearInterval(messageTimer); authView(); };
 boot();
 </script>
 </body>
