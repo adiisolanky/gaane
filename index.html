@@ -50,6 +50,11 @@ button:disabled{opacity:.5}
 .top h1{flex:1;min-width:0}
 .top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .top-actions button{font-size:12px;padding:7px 10px;margin:0}
+@media(max-width:480px){
+  .top{align-items:flex-start;flex-wrap:wrap}
+  .top h1{flex:1 1 100%}
+  .top-actions{flex-wrap:wrap;flex-shrink:1;max-width:100%}
+}
 </style>
 </head>
 <body>
